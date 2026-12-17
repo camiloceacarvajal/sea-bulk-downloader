@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>SEA Bulk Downloader — pruebas en el navegador</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 24px; background: #f4f6f8; color: #1c2530; }
+    h1 { font-size: 18px; }
+    p.ayuda { color: #5b6b7c; font-size: 13px; }
+    #resumen { font-weight: 600; margin: 12px 0; }
+    ol { padding-left: 20px; }
+    li { margin: 2px 0; font-size: 13px; }
+    .ok { color: #1e7a46; }
+    .falla { color: #b3261e; }
+    .detalle { color: #b3261e; font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>SEA Bulk Downloader — pruebas en el navegador</h1>
+  <p class="ayuda">
+    Ejecuta la misma batería que <code>node tests/run.js</code>, pero usando el
+    DOM real del navegador. Debe abrirse mediante un servidor local
+    (<code>node tests/servidor-pruebas.js</code>), no con <code>file://</code>.
+  </p>
+  <div id="resumen">Ejecutando…</div>
+  <ol id="resultados"></ol>
+
+  <script src="harness.js"></script>
+  <script src="../src/shared/constants.js"></script>
+  <script src="../src/shared/normalize.js"></script>
+  <script src="../src/config/perfiles.js"></script>
+  <script src="../src/shared/profiles.js"></script>
+  <script src="../src/shared/classifier.js"></script>
+  <script src="../src/shared/grouping.js"></script>
+  <script src="../src/shared/storage.js"></script>
+  <script src="../src/shared/csv-export.js"></script>
+  <script src="../src/content/page-metadata.js"></script>
+  <script src="../src/content/extractor.js"></script>
+  <script src="../src/background/download-queue.js"></script>
+  <script src="../src/background/download-events.js"></script>
+
+  <script>
+    SEA_TEST.configurar({
+      cargarFixture: async function (nombre) {
+        const respuesta = await fetch('fixtures/' + nombre);
+        if (!respuesta.ok) throw new Error('No se pudo cargar el fixture ' + nombre);
+        return await respuesta.text();
+      },
+      analizarHTML: function (html) {
+        return new DOMParser().parseFromString(html, 'text/html');
+      }
+    });
+  </script>
+
+  <script src="normalize.test.js"></script>
+  <script src="classifier.test.js"></script>
+  <script src="inventario.test.js"></script>
+  <script src="extractor.test.js"></script>
+  <script src="grupos.test.js"></script>
+  <script src="cola.test.js"></script>
+
+  <script>
+    (async function () {
+      const lista = document.getElementById('resultados');
+      const informe = await SEA_TEST.ejecutar(function (detalle) {
+        const item = document.createElement('li');
+        item.className = detalle.ok ? 'ok' : 'falla';
+        item.textContent = (detalle.ok ? 'OK — ' : 'FALLA — ') + detalle.nombre;
+        if (!detalle.ok) {
+          const error = document.createElement('div');
+          error.className = 'detalle';
+          error.textContent = detalle.error;
+          item.appendChild(error);
+        }
+        lista.appendChild(item);
+      });
+
+      const resumen = document.getElementById('resumen');
+      resumen.textContent = informe.exitosas + '/' + informe.total + ' pruebas exitosas';
+      resumen.className = informe.fallidas ? 'falla' : 'ok';
+      window.__INFORME_SEA__ = informe;
+    })();
+  </script>
+</body>
+</html>

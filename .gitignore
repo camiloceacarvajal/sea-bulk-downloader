@@ -1,0 +1,8 @@
+node_modules/
+*.zip
+*.crx
+*.pem
+# Inventarios y descargas de expedientes
+SEA_*/
+inventario_SEA_*
+PROYECTO*.txt

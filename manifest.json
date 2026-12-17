@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "SEA Bulk Downloader",
+  "short_name": "SEA Downloader",
+  "version": "0.3.5",
+  "description": "Detecta, clasifica y descarga en lote archivos públicos de expedientes SEA.",
+  "action": {
+    "default_title": "SEA Bulk Downloader",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "permissions": [
+    "activeTab",
+    "downloads",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://seia.sea.gob.cl/*",
+    "https://infofirma.sea.gob.cl/*",
+    "https://*.sea.gob.cl/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://seia.sea.gob.cl/*",
+        "https://infofirma.sea.gob.cl/*",
+        "https://*.sea.gob.cl/*"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/normalize.js",
+        "src/config/perfiles.js",
+        "src/shared/profiles.js",
+        "src/shared/classifier.js",
+        "src/shared/grouping.js",
+        "src/content/page-metadata.js",
+        "src/content/extractor.js",
+        "src/content/content-script.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  }
+}

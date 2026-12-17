@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>SEA Bulk Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div>
+      <h1>SEA Bulk Downloader</h1>
+      <p class="subtitulo">Expedientes, cartografía y anexos</p>
+    </div>
+    <span class="version" id="version-extension"></span>
+  </header>
+
+  <section class="tarjeta" id="tarjeta-pagina">
+    <p class="linea"><span class="etiqueta">Página detectada:</span> <span id="dato-sitio">—</span></p>
+    <p class="linea"><span class="etiqueta">Proyecto:</span> <span id="dato-proyecto">—</span></p>
+    <p class="linea" id="linea-tipo" hidden><span class="etiqueta">Tipo:</span> <span id="dato-tipo">—</span></p>
+    <div style="display: flex; gap: 8px; margin-top: 10px;">
+      <button id="btn-escanear" class="boton primario" style="flex: 1;">Escanear archivos</button>
+      <button id="btn-proyecto-txt" class="boton" style="flex: 1; background: #1B365D; color: #FFFFFF; font-weight: bold; border-color: #1B365D; cursor: pointer;" title="Exportar ficha técnica PROYECTO.txt para la Minuta Catastral">📄 Ficha PROYECTO.txt</button>
+    </div>
+    <p class="estado" id="estado-escaneo">Estado: sin escaneo</p>
+  </section>
+
+  <section class="tarjeta" id="panel-resultados" hidden>
+    <div class="contadores">
+      <div><strong id="dato-total">0</strong><span>encontrados</span></div>
+      <div><strong id="dato-seleccionados">0</strong><span>seleccionados</span></div>
+    </div>
+
+    <label class="campo">
+      <span class="etiqueta">Perfil de selección</span>
+      <select id="selector-perfil"></select>
+    </label>
+    <p class="ayuda" id="descripcion-perfil"></p>
+
+    <label class="campo">
+      <span class="etiqueta">Buscar por nombre o categoría</span>
+      <input type="search" id="campo-busqueda" placeholder="Ej: fauna, PAS, aerogenerador">
+    </label>
+
+    <h2 class="titulo-seccion">Tipos de archivo</h2>
+    <div id="filtros-tipo" class="grupo-filtros"></div>
+
+    <h2 class="titulo-seccion">Grupos temáticos (una carpeta por grupo)</h2>
+    <div id="filtros-categoria" class="grupo-filtros"></div>
+
+    <div class="acciones">
+      <button id="btn-seleccionar-todo" class="boton">Seleccionar todo</button>
+      <button id="btn-limpiar" class="boton">Limpiar</button>
+      <button id="btn-proyecto-txt-sec" class="boton" title="Exportar ficha técnica estructurada para la Minuta Catastral">Ficha PROYECTO.txt</button>
+      <button id="btn-csv" class="boton">Exportar CSV</button>
+      <button id="btn-json" class="boton">Exportar JSON</button>
+    </div>
+
+    <h2 class="titulo-seccion">Detalle por subgrupo</h2>
+    <div id="lista-archivos" class="lista-archivos"></div>
+
+    <details class="opciones">
+      <summary>Opciones de descarga</summary>
+      <label class="campo-linea">
+        <span>Descargas simultáneas</span>
+        <input type="number" id="campo-concurrencia" min="1" max="5" step="1" value="3">
+      </label>
+      <label class="campo-linea">
+        <span>Carpeta raíz</span>
+        <input type="text" id="campo-carpeta" placeholder="SEA_Nombre_del_proyecto">
+      </label>
+      <label class="campo-casilla">
+        <input type="checkbox" id="campo-subcarpetas" checked>
+        <span>Crear subcarpetas por categoría</span>
+      </label>
+      <label class="campo-casilla">
+        <input type="checkbox" id="campo-jerarquia-texto" checked>
+        <span>Usar la jerarquía del texto del enlace (A &gt; B &gt; C)</span>
+      </label>
+    </details>
+
+    <div class="aviso" id="aviso-descargas" hidden>
+      <p>
+        <strong>Antes de una descarga masiva:</strong> en la configuración de
+        descargas del navegador, el interruptor
+        <em>«Preguntar dónde se guardará cada archivo antes de descargarlo»</em>
+        debe estar <strong>apagado</strong>. Es una preferencia del navegador
+        que ninguna extensión puede omitir; si está encendida, la extensión
+        detiene la cola y le avisa en vez de abrir 150 cuadros.
+      </p>
+      <div class="acciones">
+        <button id="btn-config-descargas" class="boton">Abrir configuración de descargas</button>
+        <button id="btn-ocultar-aviso" class="boton">Entendido, no mostrar</button>
+      </div>
+    </div>
+
+    <button id="btn-descargar" class="boton primario ancho">Descargar archivos</button>
+  </section>
+
+  <section class="tarjeta" id="panel-progreso" hidden>
+    <h2 class="titulo-seccion">Descargas</h2>
+
+    <div class="aviso bloqueo" id="bloqueo-cola" hidden>
+      <p id="bloqueo-texto"></p>
+      <ol id="bloqueo-pasos"></ol>
+      <div class="acciones">
+        <button id="btn-config-bloqueo" class="boton">Abrir configuración del navegador</button>
+        <button id="btn-aceptar-marcados" class="boton" hidden>Conservar archivos marcados</button>
+        <button id="btn-reanudar" class="boton primario">Ya lo corregí, reanudar</button>
+      </div>
+    </div>
+
+    <div id="progreso"></div>
+    <div class="acciones">
+      <button id="btn-cancelar" class="boton peligro">Cancelar pendientes</button>
+      <button id="btn-csv-estado" class="boton">Exportar CSV con estado</button>
+      <button id="btn-cerrar-progreso" class="boton">Ocultar</button>
+    </div>
+  </section>
+
+  <p class="pie" id="mensaje-pie"></p>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/normalize.js"></script>
+  <script src="../config/perfiles.js"></script>
+  <script src="../shared/profiles.js"></script>
+  <script src="../shared/classifier.js"></script>
+  <script src="../shared/grouping.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/csv-export.js"></script>
+  <script src="components/filters.js"></script>
+  <script src="components/categories.js"></script>
+  <script src="components/file-list.js"></script>
+  <script src="components/progress.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

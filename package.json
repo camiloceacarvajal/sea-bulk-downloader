@@ -1,0 +1,23 @@
+{
+  "name": "sea-bulk-downloader",
+  "version": "0.3.5",
+  "description": "Extensión Chromium para detectar, clasificar, inventariar y descargar en lote los archivos públicos de expedientes del SEA (Chile).",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:navegador": "node tests/servidor-pruebas.js"
+  },
+  "keywords": [
+    "sea",
+    "seia",
+    "chile",
+    "evaluacion-ambiental",
+    "descargas",
+    "cartografia",
+    "chrome-extension"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}
